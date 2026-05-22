@@ -1,0 +1,103 @@
+name: Release
+
+# Publishes @ruh/voice-skill to npm on every tag of the form `v*` (e.g. v0.1.0).
+#
+# Prereqs:
+#   1. NPM_TOKEN secret set in repo Settings → Secrets → Actions.
+#      Use an "Automation" token from npmjs.com so 2FA doesn't break CI.
+#   2. The npm org `@ruh` exists and the publishing token is a member.
+#   3. package.json's `version` already bumped on the tagged commit.
+#
+# Tag + push:
+#     git tag v0.1.0 && git push origin v0.1.0
+# CI handles the rest.
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Skip the actual npm publish (build + pack only)'
+        required: false
+        default: 'true'
+        type: choice
+        options: ['true', 'false']
+
+permissions:
+  contents: read
+  id-token: write  # for npm provenance
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Test
+        run: npm test
+
+      - name: Verify package.json version matches tag
+        if: github.event_name == 'push'
+        run: |
+          PKG_VERSION="v$(node -p "require('./package.json').version")"
+          TAG="${GITHUB_REF##*/}"
+          if [ "$PKG_VERSION" != "$TAG" ]; then
+            echo "::error::package.json version ($PKG_VERSION) does not match tag ($TAG)"
+            exit 1
+          fi
+          echo "version check passed: $TAG"
+
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' || github.event.inputs.dry_run == 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Publish to npm
+        run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+  pack-only:
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run == 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: 'npm' }
+      - run: npm ci
+      - run: npm run build
+      - name: Pack (dry-run)
+        run: npm pack
+      - name: Upload tarball artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ruh-voice-skill-tarball
+          path: '*.tgz'
+          retention-days: 7

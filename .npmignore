@@ -1,0 +1,16 @@
+src/
+tests/
+tsconfig.json
+.eslintrc*
+.editorconfig
+.github/
+.vscode/
+*.tsbuildinfo
+.env*
+node_modules/
+# Stale Python build artefacts — the runtime regenerates these from
+# the .py sources on first import, so shipping them just bloats the
+# tarball and creates per-Python-version churn at publish time.
+__pycache__/
+*.pyc
+*.pyo

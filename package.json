@@ -1,0 +1,68 @@
+{
+  "name": "@ruh/voice-skill",
+  "version": "0.2.0",
+  "description": "OpenClaw plugin that adds phone-call capability (place, receive, transcribe, DTMF) to any agent via the Ruh Voice platform.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "dist/index.js",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "files": [
+    "dist/**",
+    "skills/**",
+    "python-runner/**",
+    "openclaw.plugin.json",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "watch": "tsc -p tsconfig.json --watch",
+    "clean": "rm -rf dist",
+    "lint": "eslint src --ext .ts",
+    "test": "node --test --import tsx tests/*.test.ts",
+    "clean:pycache": "find python-runner -type d -name __pycache__ -prune -exec rm -rf {} +",
+    "prepack": "npm run clean:pycache",
+    "prepublishOnly": "npm run clean && npm run build && npm run clean:pycache"
+  },
+  "dependencies": {
+    "undici": "^6.19.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "eslint": "^9.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.5.0"
+  },
+  "peerDependencies": {
+    "openclaw": ">=2026.5.12"
+  },
+  "peerDependenciesMeta": {
+    "openclaw": { "optional": true }
+  },
+  "openclaw": {
+    "extensions": ["./dist/index.js"],
+    "runtimeExtensions": ["./dist/index.js"],
+    "install": {
+      "npmSpec": "@ruh/voice-skill",
+      "defaultChoice": "npm",
+      "minHostVersion": ">=2026.4.10"
+    },
+    "compat": { "pluginApi": ">=2026.5.12" }
+  },
+  "engines": { "node": ">=22.0.0" },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ruh-ai/voice-skill"
+  },
+  "keywords": ["openclaw", "voice", "twilio", "livekit", "phone", "ruh", "mcp"]
+}

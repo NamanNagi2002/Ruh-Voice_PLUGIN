@@ -1,0 +1,19 @@
+[project]
+name = "ruh-voice-skill-runner"
+version = "0.1.0"
+description = "Python runner backing the @ruh/voice-skill OpenClaw skills. Reads JSON from stdin/file, calls ruh-voice-mcp, writes JSON output."
+requires-python = ">=3.11"
+dependencies = [
+    "httpx>=0.27.0",
+]
+
+[project.scripts]
+ruh-voice-runner = "ruh_voice_skill.runner:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["ruh_voice_skill*"]

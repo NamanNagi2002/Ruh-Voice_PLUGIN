@@ -1,0 +1,17 @@
+{
+  "id": "voice.speak_in_call",
+  "requires": {
+    "bins": ["bash", "python3"],
+    "env": [
+      "RUN_ID",
+      "RUH_VOICE_API_KEY",
+      "RUH_VOICE_TENANT_ID",
+      "RUH_VOICE_MCP_URL"
+    ]
+  },
+  "inputPath": "/tmp/voice_speak_in_call_${RUN_ID}.json",
+  "outputPath": "/tmp/voice_speak_in_call_${RUN_ID}.json",
+  "dependsOn": [],
+  "dbWrites": [],
+  "forbidden": ["raw_sql", "hardcoded_secret"]
+}

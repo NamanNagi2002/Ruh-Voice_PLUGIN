@@ -1,0 +1,17 @@
+{
+  "id": "voice.place_call",
+  "requires": {
+    "bins": ["bash", "python3"],
+    "env": [
+      "RUN_ID",
+      "RUH_VOICE_API_KEY",
+      "RUH_VOICE_TENANT_ID",
+      "RUH_VOICE_MCP_URL"
+    ]
+  },
+  "inputPath": "/tmp/voice_place_call_${RUN_ID}.json",
+  "outputPath": "/tmp/voice_place_call_${RUN_ID}.json",
+  "dependsOn": [],
+  "dbWrites": ["result_voice_call"],
+  "forbidden": ["raw_sql", "hardcoded_secret"]
+}

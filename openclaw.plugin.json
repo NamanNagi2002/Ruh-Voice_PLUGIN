@@ -1,0 +1,51 @@
+{
+  "id": "ruh-voice",
+  "commandAliases": [{ "name": "ruhvoice" }],
+  "activation": {
+    "onStartup": true,
+    "onCommands": ["ruhvoice"]
+  },
+  "contracts": {
+    "tools": [
+      "voice.place_call",
+      "voice.speak_in_call",
+      "voice.collect_dtmf",
+      "voice.end_call",
+      "voice.get_transcript",
+      "voice.list_calls",
+      "voice.get_recording_url"
+    ]
+  },
+  "channelEnvVars": {
+    "ruh-voice": [
+      "RUH_VOICE_TOKEN",
+      "RUH_VOICE_MCP_URL"
+    ]
+  },
+  "uiHints": {
+    "token":         { "label": "Ruh Voice token",        "placeholder": "rv_live_...",       "sensitive": true },
+    "mcpUrl":        { "label": "MCP base URL (optional)", "placeholder": "https://mcp.ruh.ai/voice" },
+    "apiKey":        { "label": "(legacy) API key",       "placeholder": "rv_live_...",       "sensitive": true, "advanced": true },
+    "tenantId":      { "label": "(legacy) Tenant ID",     "placeholder": "ten_...",                              "advanced": true },
+    "webhookSecret": { "label": "(legacy) Webhook secret","placeholder": "rv_whsec_...",      "sensitive": true, "advanced": true },
+    "fromNumber":    { "label": "(legacy) From-number override", "placeholder": "+15550001234",                  "advanced": true }
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "enabled":       { "type": "boolean" },
+      "token":         { "type": "string", "description": "RUH_VOICE_TOKEN — single tenant credential; the platform derives tenant_id and default_from_number from it" },
+      "mcpUrl":        { "type": "string", "description": "RUH_VOICE_MCP_URL — only needed to override the default https://mcp.ruh.ai/voice" },
+      "apiKey":        { "type": "string", "description": "(deprecated) Legacy alias for token; honored for 60 days" },
+      "tenantId":      { "type": "string", "description": "(deprecated) Tenant ID — derived from token now" },
+      "webhookSecret": { "type": "string", "description": "(deprecated) Webhook signing secret — only required if you want inbound webhook verification before Stage 2 ships" },
+      "fromNumber":    { "type": "string", "description": "(deprecated) From-number override; lives on the tenant record now" }
+    }
+  },
+  "webhooks": {
+    "path": "/voice/events",
+    "signatureHeader": "X-Ruh-Signature",
+    "deliveryHeader": "X-Ruh-Delivery"
+  }
+}
